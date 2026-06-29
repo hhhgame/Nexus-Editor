@@ -546,10 +546,14 @@ function buildListDecorations(
 
       const toggleFrom = checkStart + 1;
       // mousedown 先于 click：阻止 CM6 在 widget 上启动选区拖拽 / 移动光标，
-      // 否则点击会被解读成"把光标放到该行"而非切换复选框。
-      checkbox.addEventListener("mousedown", (e) => { e.preventDefault(); });
+      // 并且停止冒泡，否则点击会被解读成"把光标放到该行"从而重新触发渲染销毁当前 Widget。
+      checkbox.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
       checkbox.addEventListener("click", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         const v = viewRef.current;
         if (!v) return;
         v.dispatch({

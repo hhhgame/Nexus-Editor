@@ -1428,6 +1428,35 @@ describe("live preview", () => {
     editor.destroy();
   });
 
+  it("prevents mousedown propagation on task checkbox to keep live preview active", () => {
+    const container = document.createElement("div");
+    const editor = createEditor({
+      container,
+      initialValue: "intro\n\n- [ ] open item\n\nend",
+      livePreview: true,
+      plugins: [createGfmPreset()]
+    });
+
+    editor.setSelection(editor.getDocument().length);
+    const checkbox = container.querySelector<HTMLInputElement>("input[type=checkbox]");
+    expect(checkbox).not.toBeNull();
+
+    // 模拟真实的 mousedown 事件
+    let propagated = false;
+    container.addEventListener("mousedown", () => {
+      propagated = true;
+    });
+
+    const mousedownEvent = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    checkbox!.dispatchEvent(mousedownEvent);
+
+    // 验证事件已被拦截（没有冒泡到外层容器）
+    expect(propagated).toBe(false);
+    expect(mousedownEvent.defaultPrevented).toBe(true);
+
+    editor.destroy();
+  });
+
   it("reveals raw task markup when the caret is on that item's head line", () => {
     const container = document.createElement("div");
     const editor = createEditor({
